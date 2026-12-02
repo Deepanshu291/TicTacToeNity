@@ -224,11 +224,13 @@ function PieceToken({ piece, tile, tileSize, selected, uiEvent }: PieceTokenProp
     <Animated.View
       entering={ZoomIn.duration(150)}
       exiting={FadeOut.duration(100)}
-      style={[styles.pieceContainer, motionStyle]}
+      style={styles.pieceContainer}
     >
-      <Text style={[styles.piece, piece.player === 'X' ? styles.xPiece : styles.oPiece]}>
-        {piece.player}
-      </Text>
+      <Animated.View style={motionStyle}>
+        <Text style={[styles.piece, piece.player === 'X' ? styles.xPiece : styles.oPiece]}>
+          {piece.player}
+        </Text>
+      </Animated.View>
     </Animated.View>
   );
 }
