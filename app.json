@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "Three in a Row",
+    "slug": "three-in-a-row",
+    "scheme": "threeinarow",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#101827"
+      }
+    },
+    "ios": {
+      "supportsTablet": true
+    },
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
