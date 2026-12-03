@@ -15,7 +15,7 @@ export default function HomeScreen() {
           <Text style={styles.brandX}>X</Text>
           <Text style={styles.brandO}>O</Text>
         </View>
-        <Text style={styles.title}>Three in a Row</Text>
+        <Text style={styles.title}>Infinte TicTacToe</Text>
         <Text style={styles.subtitle}>A small board. A big next move.</Text>
 
         <Pressable
@@ -25,6 +25,18 @@ export default function HomeScreen() {
           style={styles.primaryButton}
         >
           <Text style={styles.primaryButtonText}>Play Local Game</Text>
+        </Pressable>
+
+        <View style={styles.secondaryActions}>
+          <Pressable accessibilityRole="button" onPress={() => router.push('/statistics')} style={styles.secondaryButton}>
+            <Text style={styles.secondaryButtonText}>Statistics</Text>
+          </Pressable>
+          <Pressable accessibilityRole="button" onPress={() => router.push('/settings')} style={styles.secondaryButton}>
+            <Text style={styles.secondaryButtonText}>Settings</Text>
+          </Pressable>
+        </View>
+        <Pressable accessibilityRole="button" onPress={() => router.push('/how-to-play')} style={styles.rulesButton}>
+          <Text style={styles.rulesButtonText}>How to Play</Text>
         </Pressable>
 
         <Text style={styles.footer}>Two players · One device</Text>
@@ -62,5 +74,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
   },
   primaryButtonText: { color: colors.background, fontSize: 17, fontWeight: '800' },
+  secondaryActions: { width: 240, flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
+  secondaryButton: {
+    flex: 1,
+    minHeight: 48,
+    borderRadius: 15,
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  secondaryButtonText: { color: colors.text, fontSize: 14, fontWeight: '700' },
+  rulesButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.lg, marginTop: spacing.xs },
+  rulesButtonText: { color: colors.accent, fontSize: 14, fontWeight: '700' },
   footer: { color: colors.textMuted, fontSize: 13, marginTop: spacing.lg },
 });

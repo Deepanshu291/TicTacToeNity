@@ -1,13 +1,12 @@
 import { Switch, StyleSheet, Text, View } from 'react-native';
 
-import { useGameStore } from '../../store/gameStore';
+import { useAppStore } from '../../store/appStore';
 import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
 
 export function FeedbackSettings() {
-  const { soundEnabled, hapticsEnabled } = useGameStore((state) => state.feedbackSettings);
-  const setSoundEnabled = useGameStore((state) => state.setSoundEnabled);
-  const setHapticsEnabled = useGameStore((state) => state.setHapticsEnabled);
+  const { soundEnabled, hapticsEnabled } = useAppStore((state) => state.settings);
+  const updateSettings = useAppStore((state) => state.updateSettings);
 
   return (
     <View style={styles.container}>
@@ -18,7 +17,7 @@ export function FeedbackSettings() {
           <Switch
             accessibilityLabel="Sound effects"
             value={soundEnabled}
-            onValueChange={setSoundEnabled}
+            onValueChange={(enabled) => void updateSettings({ soundEnabled: enabled })}
             trackColor={{ false: colors.border, true: colors.x }}
             thumbColor={colors.text}
           />
@@ -28,7 +27,7 @@ export function FeedbackSettings() {
           <Switch
             accessibilityLabel="Haptic feedback"
             value={hapticsEnabled}
-            onValueChange={setHapticsEnabled}
+            onValueChange={(enabled) => void updateSettings({ hapticsEnabled: enabled })}
             trackColor={{ false: colors.border, true: colors.o }}
             thumbColor={colors.text}
           />

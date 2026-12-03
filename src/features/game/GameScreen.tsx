@@ -1,8 +1,11 @@
+import { useEffect } from 'react';
+import { useRouter } from 'expo-router';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { FadeIn, FadeInDown, LinearTransition, ZoomIn } from 'react-native-reanimated';
 
 import { getWinningCombination } from '../../game';
+import { useAppStore } from '../../store/appStore';
 import { getSelectedPieceDestinations, useGameStore } from '../../store/gameStore';
 import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
@@ -11,17 +14,31 @@ import { GameFeedbackEffects } from './GameFeedbackEffects';
 import { FeedbackSettings } from './FeedbackSettings';
 
 export function GameScreen() {
+  const router = useRouter();
   const { width } = useWindowDimensions();
   const game = useGameStore((state) => state.game);
+  const sessionId = useGameStore((state) => state.sessionId);
+  const sessionStartedAt = useGameStore((state) => state.sessionStartedAt);
   const selectedPieceId = useGameStore((state) => state.selectedPieceId);
   const feedback = useGameStore((state) => state.feedback);
   const uiEvent = useGameStore((state) => state.uiEvent);
   const pressTile = useGameStore((state) => state.pressTile);
   const startNewGame = useGameStore((state) => state.startNewGame);
+  const completedMatch = useAppStore((state) => state.completedMatches.find((match) => match.id === sessionId));
   const legalDestinations = getSelectedPieceDestinations(game, selectedPieceId);
   const winningTiles = game.outcome?.type === 'win' ? getWinningCombination(game.board) ?? [] : [];
   const boardSize = Math.min(width - spacing.xl * 2, 390);
   const activeLabel = game.phase === 'finished' ? 'MATCH COMPLETE' : `${game.activePlayer} TO MOVE`;
+
+  useEffect(() => {
+    if (game.phase !== 'finished' || !game.outcome) return;
+    void useAppStore.getState().recordCompletedMatch({
+      id: sessionId,
+      result: game.outcome.type === 'win' ? game.outcome.winner : 'draw',
+      startedAt: sessionStartedAt,
+      movementCount: game.movementCount,
+    });
+  }, [game.movementCount, game.outcome, game.phase, sessionId, sessionStartedAt]);
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['bottom']}>
@@ -81,7 +98,7 @@ export function GameScreen() {
             <Text style={styles.restartText}>Restart Game</Text>
           </Pressable>
         )}
-        <FeedbackSettings />
+        {/* <FeedbackSettings /> */}
       </ScrollView>
       <Modal
         transparent
@@ -93,9 +110,10 @@ export function GameScreen() {
         <View style={styles.modalBackdrop}>
           <Animated.View entering={FadeIn.duration(180)} style={styles.modalScrim} />
           <Animated.View entering={ZoomIn.springify().damping(15)} style={styles.resultCard}>
-            <Text style={styles.resultKicker}>THREE IN A ROW</Text>
+            <Text style={styles.resultKicker}>Inifinte TicTacToe</Text>
             <Text style={styles.resultTitle}>{game.outcome?.type === 'win' ? `${game.outcome.winner} wins!` : 'It’s a draw'}</Text>
             <Text style={styles.resultMessage}>{getResultMessage(game)}</Text>
+            <Text style={styles.resultStats}>Duration · {formatDuration(completedMatch?.durationMs ?? Date.now() - sessionStartedAt)}</Text>
             <Text style={styles.resultStats}>{game.movementCount} movement actions</Text>
             <Pressable
               accessibilityRole="button"
@@ -104,11 +122,28 @@ export function GameScreen() {
             >
               <Text style={styles.playAgainText}>Play Again</Text>
             </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                startNewGame();
+                router.replace('/');
+              }}
+              style={styles.homeButton}
+            >
+              <Text style={styles.homeButtonText}>Home</Text>
+            </Pressable>
           </Animated.View>
         </View>
       </Modal>
     </SafeAreaView>
   );
+}
+
+function formatDuration(durationMs: number): string {
+  const totalSeconds = Math.floor(Math.max(0, durationMs) / 1000);
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${minutes}:${String(seconds).padStart(2, '0')}`;
 }
 
 function getInstruction(
@@ -211,4 +246,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   playAgainText: { color: colors.background, fontSize: 16, fontWeight: '800' },
+  homeButton: { minHeight: 44, marginTop: spacing.sm, justifyContent: 'center', paddingHorizontal: spacing.lg },
+  homeButtonText: { color: colors.textMuted, fontSize: 14, fontWeight: '700' },
 });

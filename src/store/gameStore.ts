@@ -3,11 +3,6 @@ import { create } from 'zustand';
 import { createGame, getLegalMovesForPiece, movePiece, placePiece } from '../game';
 import type { GameErrorCode, GameOutcome, GameState, TileIndex } from '../game';
 
-export interface FeedbackSettings {
-  readonly soundEnabled: boolean;
-  readonly hapticsEnabled: boolean;
-}
-
 export type GameUiEvent =
   | { readonly id: number; readonly type: 'place'; readonly pieceId: string; readonly tile: TileIndex; readonly outcome: GameOutcome | null }
   | { readonly id: number; readonly type: 'move'; readonly pieceId: string; readonly fromTile: TileIndex; readonly toTile: TileIndex; readonly expiredCooldownTiles: readonly TileIndex[]; readonly outcome: GameOutcome | null }
@@ -16,6 +11,12 @@ export type GameUiEvent =
   | { readonly id: number; readonly type: 'restart' };
 
 let nextEventId = 1;
+let nextSessionSequence = 1;
+
+function createSessionIdentity(): { readonly sessionId: string; readonly sessionStartedAt: number } {
+  const sessionStartedAt = Date.now();
+  return { sessionId: `${sessionStartedAt}-${nextSessionSequence++}`, sessionStartedAt };
+}
 
 function createEvent<T extends Omit<GameUiEvent, 'id'>>(event: T): T & { readonly id: number } {
   return { ...event, id: nextEventId++ };
@@ -23,14 +24,13 @@ function createEvent<T extends Omit<GameUiEvent, 'id'>>(event: T): T & { readonl
 
 interface GameStore {
   readonly game: GameState;
+  readonly sessionId: string;
+  readonly sessionStartedAt: number;
   readonly selectedPieceId: string | null;
   readonly feedback: string | null;
-  readonly feedbackSettings: FeedbackSettings;
   readonly uiEvent: GameUiEvent | null;
   pressTile: (tile: TileIndex) => void;
   startNewGame: () => void;
-  setSoundEnabled: (enabled: boolean) => void;
-  setHapticsEnabled: (enabled: boolean) => void;
 }
 
 const ERROR_MESSAGES: Readonly<Record<GameErrorCode, string>> = {
@@ -47,9 +47,9 @@ const ERROR_MESSAGES: Readonly<Record<GameErrorCode, string>> = {
 
 export const useGameStore = create<GameStore>((set, get) => ({
   game: createGame(),
+  ...createSessionIdentity(),
   selectedPieceId: null,
   feedback: null,
-  feedbackSettings: { soundEnabled: true, hapticsEnabled: true },
   uiEvent: null,
 
   pressTile: (tile) => {
@@ -119,16 +119,11 @@ export const useGameStore = create<GameStore>((set, get) => ({
 
   startNewGame: () => set({
     game: createGame(),
+    ...createSessionIdentity(),
     selectedPieceId: null,
     feedback: null,
     uiEvent: createEvent({ type: 'restart' }),
   }),
-  setSoundEnabled: (enabled) => set((state) => ({
-    feedbackSettings: { ...state.feedbackSettings, soundEnabled: enabled },
-  })),
-  setHapticsEnabled: (enabled) => set((state) => ({
-    feedbackSettings: { ...state.feedbackSettings, hapticsEnabled: enabled },
-  })),
 }));
 
 export function getSelectedPieceDestinations(

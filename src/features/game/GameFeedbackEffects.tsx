@@ -2,11 +2,12 @@ import { useEffect, useRef } from 'react';
 import * as Haptics from 'expo-haptics';
 import { useAudioPlayer } from 'expo-audio';
 
+import { useAppStore } from '../../store/appStore';
 import { useGameStore } from '../../store/gameStore';
 
 export function GameFeedbackEffects() {
   const event = useGameStore((state) => state.uiEvent);
-  const { soundEnabled, hapticsEnabled } = useGameStore((state) => state.feedbackSettings);
+  const { soundEnabled, hapticsEnabled } = useAppStore((state) => state.settings);
   const lastHandledEventId = useRef(0);
 
   const placePlayer = useAudioPlayer(require('../../../assets/audio/place.wav'));

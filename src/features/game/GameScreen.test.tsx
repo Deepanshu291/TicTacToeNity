@@ -1,7 +1,11 @@
-import { fireEvent, render } from '@testing-library/react-native';
+import { fireEvent, render, waitFor } from '@testing-library/react-native';
 
+import { useAppStore } from '../../store/appStore';
 import { useGameStore } from '../../store/gameStore';
 import { GameScreen } from './GameScreen';
+
+jest.mock('@react-native-async-storage/async-storage', () =>
+  require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 
 jest.mock('react-native-reanimated', () => {
   const Native = require('react-native');
@@ -42,6 +46,12 @@ function renderGameScreen() {
 
 beforeEach(() => {
   useGameStore.getState().startNewGame();
+  useAppStore.setState({
+    settings: { soundEnabled: true, hapticsEnabled: true },
+    completedMatches: [],
+    persistenceError: null,
+    isHydrated: true,
+  });
 });
 
 describe('local game screen', () => {
@@ -93,6 +103,8 @@ describe('local game screen', () => {
     await fireEvent(view.getByRole('switch', { name: 'Sound effects' }), 'valueChange', false);
     await fireEvent(view.getByRole('switch', { name: 'Haptic feedback' }), 'valueChange', false);
 
-    expect(useGameStore.getState().feedbackSettings).toEqual({ soundEnabled: false, hapticsEnabled: false });
+    await waitFor(() => {
+      expect(useAppStore.getState().settings).toEqual({ soundEnabled: false, hapticsEnabled: false });
+    });
   });
 });
