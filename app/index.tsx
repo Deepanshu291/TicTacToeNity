@@ -11,11 +11,11 @@ export default function HomeScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.content}>
-        <View style={styles.brandMark} accessibilityLabel="Three in a Row logo">
+        <View style={styles.brandMark} accessibilityLabel="TICTACTOENITY">
           <Text style={styles.brandX}>X</Text>
           <Text style={styles.brandO}>O</Text>
         </View>
-        <Text style={styles.title}>Infinte TicTacToe</Text>
+        <Text style={styles.title}>TICTACTOENITY</Text>
         <Text style={styles.subtitle}>A small board. A big next move.</Text>
 
         <Pressable
